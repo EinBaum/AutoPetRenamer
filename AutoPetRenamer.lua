@@ -6,10 +6,12 @@ local function PlainString(value)
 end
 
 local MAX_NAME_LENGTH = 12
+-- A pet name cannot repeat a letter three times in a row.
+local TRIPLE_LETTER = "([\1-\127\194-\244][\128-\191]*)%1%1"
 
 local function PetName(name, surname)
 	local joined = (name .. (surname or "")):gsub("%s+", "")
-	if strlenutf8(joined) <= MAX_NAME_LENGTH then
+	if strlenutf8(joined) <= MAX_NAME_LENGTH and not strlower(joined):find(TRIPLE_LETTER) then
 		return joined
 	end
 	local first = name:match("^%s*(%S+)")
