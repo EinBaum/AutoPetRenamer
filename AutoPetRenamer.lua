@@ -5,6 +5,20 @@ local function PlainString(value)
 	return value
 end
 
+local MAX_NAME_LENGTH = 12
+
+local function PetName(name, surname)
+	local joined = (name .. (surname or "")):gsub("%s+", "")
+	if strlenutf8(joined) <= MAX_NAME_LENGTH then
+		return joined
+	end
+	local first = name:match("^%s*(%S+)")
+	if first and strlenutf8(first) <= MAX_NAME_LENGTH then
+		return first
+	end
+	return nil
+end
+
 local function SameName(a, b)
 	return a and b and strlower(a) == strlower(b)
 end
@@ -13,7 +27,10 @@ local function TryRename()
 	if not UnitExists("pet") or not UnitExists("target") or not UnitIsPlayer("target") or not UnitIsEnemy("player", "target") then
 		return
 	end
-	local name = PlainString(UnitName("target"))
+	-- Forever returns the surname as the second value.
+	local name, surname = UnitName("target")
+	name = PlainString(name)
+	name = name and PetName(name, PlainString(surname))
 	local petName = PlainString(UnitName("pet"))
 	if not name or SameName(name, petName) then
 		return
